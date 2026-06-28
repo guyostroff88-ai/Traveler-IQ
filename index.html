@@ -2,6 +2,7 @@
 <html>
 <head>
   <title>Travel IQ</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -16,25 +17,25 @@
 
   <main id="game">
     <div id="topBar">
-      <div id="placeCard">
-        <div id="placeLabel">Find this city</div>
-        <div id="target"></div>
-        <div id="levelBanner"></div>
+      <div id="stats">
+        <div class="stat" id="score"></div>
+        <div class="stat" id="roundBox"></div>
+        <div class="stat" id="timer"></div>
       </div>
       <button id="pauseBtn">☰</button>
     </div>
 
-    <div id="stats">
-      <div class="stat" id="score"></div>
-      <div class="stat" id="roundBox"></div>
-      <div class="stat" id="timer"></div>
+    <div id="placeCard">
+      <div id="placeLabel">Find this city</div>
+      <div id="target"></div>
+      <div id="levelBanner"></div>
     </div>
 
     <div id="timerBarOuter"><div id="timerBar"></div></div>
 
     <div id="mapWrap">
-      <div id="roundFlash"></div>
       <div id="map"></div>
+      <div id="roundFlash"></div>
     </div>
 
     <div id="result"></div>
@@ -92,6 +93,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="city-bank.js"></script>
   <script src="game.js"></script>
 </body>

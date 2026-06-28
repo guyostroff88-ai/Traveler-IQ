@@ -47,25 +47,27 @@
     }
 
     #game {
-      width: min(98vw, 1500px);
-      margin: auto;
-      padding: 10px;
+      width: 100vw;
+      max-width: none;
+      margin: 0;
+      padding: 6px 10px 0;
     }
 
     #topBar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     #placeCard {
-      flex: 1;
       text-align: left;
       background: rgba(255,255,255,0.12);
       border: 1px solid rgba(255,255,255,0.22);
       border-radius: 18px;
-      padding: 13px 18px;
+      padding: 9px 16px;
+      margin-bottom: 6px;
     }
 
     #placeLabel {
@@ -76,16 +78,14 @@
     }
 
     #target {
-      font-size: 34px;
+      font-size: 30px;
       font-weight: 900;
-      margin-top: 3px;
+      margin-top: 2px;
       color: #ffd166;
     }
 
     #levelBanner {
-      font-size: 14px;
-      opacity: 0.85;
-      margin-top: 4px;
+      display: none;
     }
 
     #pauseBtn {
@@ -101,8 +101,8 @@
     #stats {
       display: flex;
       gap: 10px;
-      margin-bottom: 8px;
       flex-wrap: wrap;
+      flex: 1;
     }
 
     .stat {
@@ -112,15 +112,16 @@
       border-radius: 999px;
       font-size: 15px;
       font-weight: bold;
+      white-space: nowrap;
     }
 
     #timerBarOuter {
       width: 100%;
-      height: 12px;
+      height: 10px;
       background: rgba(255,255,255,0.16);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
       border: 1px solid rgba(255,255,255,0.18);
     }
 
@@ -130,24 +131,28 @@
       background: #ffd166;
     }
 
-    #mapWrap { position: relative; }
+    #mapWrap {
+      position: relative;
+      z-index: 1;
+    }
 
     #roundFlash {
       position: absolute;
       top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 20;
+      z-index: 9999;
       padding: 10px 18px;
       border-radius: 999px;
-      background: rgba(6,16,31,0.9);
-      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(6,16,31,0.94);
+      border: 1px solid rgba(255,255,255,0.35);
       color: #ffd166;
       font-weight: 900;
       font-size: 18px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
     }
 
     #roundFlash.show {
@@ -157,19 +162,68 @@
 
   #map {
   width: 100%;
-  height: calc(100vh - 210px);
-  min-height: 620px;
-  background-color: #2aa7df;
-  background-image: url("game-map.png");
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
+  height: calc(100vh - 145px);
+  min-height: 700px;
   border: 2px solid rgba(255,255,255,0.85);
   border-radius: 18px;
   position: relative;
+  z-index: 1;
   cursor: crosshair;
   overflow: hidden;
   box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255,255,255,0.18), transparent 45%),
+    linear-gradient(135deg, #37c8ff 0%, #128fd1 48%, #075d9a 100%);
+}
+
+#map .leaflet-container,
+.leaflet-container {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255,255,255,0.18), transparent 45%),
+    linear-gradient(135deg, #37c8ff 0%, #128fd1 48%, #075d9a 100%);
+}
+
+.leaflet-control-attribution {
+  display: none;
+}
+
+.leaflet-interactive {
+  cursor: crosshair;
+}
+
+.leaflet-marker-pane {
+  z-index: 650;
+}
+
+.game-map-pin {
+  width: 16px !important;
+  height: 22px !important;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.7));
+  animation: pinDropIn 0.38s cubic-bezier(0.2, 0.9, 0.25, 1.25);
+}
+
+.game-map-pin svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.game-map-pin path {
+  stroke: white;
+  stroke-width: 1.5;
+}
+
+.game-map-pin circle {
+  fill: rgba(255,255,255,0.9);
+}
+
+.game-map-pin.guessPin path {
+  fill: #ef476f;
+}
+
+.game-map-pin.answerPin path {
+  fill: #ffd166;
 }
 
     #result {
@@ -279,8 +333,9 @@
       .home-card h1 { font-size: 44px; }
       .home-card p { font-size: 18px; }
       #target { font-size: 25px; }
+      #game { padding: 8px; }
       #map {
-        height: calc(100vh - 230px);
+        height: calc(100vh - 220px);
         min-height: 430px;
       }
       #roundFlash { font-size: 15px; max-width: 90%; }
@@ -292,7 +347,7 @@
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 500;
+  z-index: 999999;
   align-items: center;
   justify-content: center;
   background: rgba(3, 10, 20, 0.45);
@@ -301,14 +356,15 @@
 }
 
 #roundResultCard {
+  position: relative;
+  z-index: 1000000;
   width: min(92vw, 430px);
   padding: 28px;
   border-radius: 26px;
   background: rgba(6, 16, 31, 0.94);
   border: 1px solid rgba(255,255,255,0.25);
   box-shadow: 0 20px 70px rgba(0,0,0,0.55);
-  text-align: center;
-}
+  text-align: center;}
 
 #roundGrade {
   font-size: 32px;
