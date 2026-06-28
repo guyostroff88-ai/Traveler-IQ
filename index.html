@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Travel IQ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <section id="home">
+    <div class="home-card">
+      <h1>🌍 Travel IQ</h1>
+      <p>How well do you know the world? Find each city on the map before time runs out.</p>
+      <button id="startBtn">Start Game</button>
+    </div>
+  </section>
+
+  <main id="game">
+    <div id="topBar">
+      <div id="placeCard">
+        <div id="placeLabel">Find this city</div>
+        <div id="target"></div>
+        <div id="levelBanner"></div>
+      </div>
+      <button id="pauseBtn">☰</button>
+    </div>
+
+    <div id="stats">
+      <div class="stat" id="score"></div>
+      <div class="stat" id="roundBox"></div>
+      <div class="stat" id="timer"></div>
+    </div>
+
+    <div id="timerBarOuter"><div id="timerBar"></div></div>
+
+    <div id="mapWrap">
+      <div id="roundFlash"></div>
+      <div id="map"></div>
+    </div>
+
+    <div id="result"></div>
+
+    <div id="roundResultOverlay">
+      <div id="roundResultCard">
+        <div id="roundGrade"></div>
+        <div id="roundPoints"></div>
+
+        <div class="round-result-grid">
+          <div>
+            <span>Distance</span>
+            <strong id="roundDistance"></strong>
+          </div>
+          <div>
+            <span>Time</span>
+            <strong id="roundTime"></strong>
+          </div>
+        </div>
+
+        <div id="roundBreakdown"></div>
+
+        <button id="roundContinueBtn">Continue →</button>
+        <div id="autoContinueText"></div>
+      </div>
+    </div>
+  </main>
+
+  <section id="levelScreen">
+    <div class="level-card-main">
+      <h1 id="levelTitle"></h1>
+      <div id="levelStatus"></div>
+      <div class="breakdown" id="levelBreakdown"></div>
+      <button id="continueBtn">Continue →</button>
+      <button id="restartBtn">Try Again</button>
+    </div>
+  </section>
+
+  <section id="finalScreen">
+    <div class="final-card">
+      <h1>Game Over</h1>
+      <div id="finalScore"></div>
+      <div id="finalRank"></div>
+      <div id="finalDetails"></div>
+      <button id="playAgainBtn">Play Again</button>
+    </div>
+  </section>
+
+  <div id="pauseOverlay">
+    <div class="pause-card">
+      <h2>Paused</h2>
+      <p>The map is hidden while paused. No free thinking time 😉</p>
+      <button id="resumeBtn">Resume</button>
+      <button id="quitBtn">Quit to Home</button>
+    </div>
+  </div>
+
+  <script src="city-bank.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
