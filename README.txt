@@ -1,2 +1,2 @@
-Replace index.html, style.css, and game.js with these files. Keep city-bank.js.
-Change: when the timer reaches zero without a click, the normal scoring screen appears with 0 points, no guess, and the correct answer shown.
+SOS fix. Replace index.html, style.css, and game.js. Keep city-bank.js.
+This reverts the map/colorway to the previous beta-feedback version and only keeps the red line + safe timer zero snap.

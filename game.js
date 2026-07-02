@@ -27,6 +27,10 @@ let nextRoundTimeout;
 let roundResultTimeout;
 let scoreScreenTimeout;
 let autoContinueInterval;
+let roundAutoPaused = false;
+let roundAutoSecondsLeft = 0;
+let roundCardDragX = 0;
+let roundCardDragY = 0;
 let answerRevealTimeout;
 let totalDistance = 0;
 let bestGuessDistance = null;
@@ -41,6 +45,7 @@ let levelQuestions = 0;
 let leafletMap;
 let guessMarker;
 let answerMarker;
+let guessLine;
 let countryLayer;
 
 const home = document.getElementById("home");
@@ -75,17 +80,20 @@ const finalRank = document.getElementById("finalRank");
 const finalDetails = document.getElementById("finalDetails");
 
 const roundResultOverlay = document.getElementById("roundResultOverlay");
+const roundResultCard = document.getElementById("roundResultCard");
 const roundGrade = document.getElementById("roundGrade");
 const roundPointsBox = document.getElementById("roundPoints");
 const roundDistance = document.getElementById("roundDistance");
 const roundTime = document.getElementById("roundTime");
 const roundBreakdown = document.getElementById("roundBreakdown");
+const roundPauseBtn = document.getElementById("roundPauseBtn");
 const roundContinueBtn = document.getElementById("roundContinueBtn");
 const autoContinueText = document.getElementById("autoContinueText");
 
 startBtn.onclick = startGame;
 playAgainBtn.onclick = startGame;
 continueBtn.onclick = continueToNextLevel;
+roundPauseBtn.onclick = toggleRoundResultPause;
 roundContinueBtn.onclick = continueAfterRoundResult;
 restartBtn.onclick = startGame;
 pauseBtn.onclick = pauseGame;
@@ -115,7 +123,7 @@ function initMap() {
     zoomControl: false,
     attributionControl: false,
     dragging: false,
-    scrollWheelZoom: false,
+    scrollWheelZoom: true,
     doubleClickZoom: false,
     boxZoom: false,
     keyboard: false,
@@ -258,6 +266,7 @@ function startGame() {
   game.style.display = "block";
   pauseOverlay.style.display = "none";
   prepareRoundResultOverlay();
+  setupDraggableRoundResultCard();
   roundResultOverlay.style.display = "none";
 
   if (!initMap()) return;
@@ -411,14 +420,17 @@ function startTimer() {
   timerInterval = setInterval(() => {
     if (isPaused) return;
 
-    timeLeft--;
-    timer.textContent = `${timeLeft}s`;
+    timeLeft = Math.max(0, timeLeft - 1);
     timerBar.style.width = `${(timeLeft / maxTime) * 100}%`;
+    timer.textContent = `${timeLeft}s`;
 
     if (timeLeft <= 0) {
       acceptingGuess = false;
       clearInterval(timerInterval);
+      timerBar.style.transition = "none";
+      timerBar.style.transition = "none";
       timerBar.style.width = "0%";
+      timer.textContent = "0s";
 
       recordRound(0, 0, 0, 20000, false);
 
@@ -460,6 +472,7 @@ function handleGuess(e) {
   clearTimeout(answerRevealTimeout);
   answerRevealTimeout = setTimeout(() => {
     showAnswer();
+    drawGuessLine(guessedLat, guessedLon, Number(current.lat), Number(current.lon));
     result.textContent = `${Math.round(distance)} km away · +${roundPoints} points · Correct: ${getAnswerLabel(current)}`;
   }, 500);
 
@@ -487,9 +500,106 @@ function recordRound(accuracy, speed, difficulty, distance, countAsBestGuess = t
 }
 
 
-function showTimeoutResult() {
-  let secondsLeft = 6;
 
+function resetRoundResultCardPosition() {
+  roundCardDragX = 0;
+  roundCardDragY = 0;
+
+  if (roundResultCard) {
+    roundResultCard.style.transform = "translate(0px, 0px)";
+  }
+}
+
+function setupRoundResultCountdown(seconds) {
+  roundAutoPaused = false;
+  roundAutoSecondsLeft = seconds;
+
+  if (roundPauseBtn) {
+    roundPauseBtn.textContent = "Pause Auto";
+  }
+
+  autoContinueText.textContent = `Auto continues in ${roundAutoSecondsLeft}...`;
+
+  clearTimeout(roundResultTimeout);
+  clearInterval(autoContinueInterval);
+
+  autoContinueInterval = setInterval(() => {
+    if (roundAutoPaused) return;
+
+    roundAutoSecondsLeft--;
+    autoContinueText.textContent = `Auto continues in ${roundAutoSecondsLeft}...`;
+
+    if (roundAutoSecondsLeft <= 0) {
+      clearInterval(autoContinueInterval);
+      continueAfterRoundResult();
+    }
+  }, 1000);
+}
+
+function toggleRoundResultPause(e) {
+  if (e) {
+    e.stopPropagation();
+  }
+
+  roundAutoPaused = !roundAutoPaused;
+
+  if (roundPauseBtn) {
+    roundPauseBtn.textContent = roundAutoPaused ? "Resume Auto" : "Pause Auto";
+  }
+
+  autoContinueText.textContent = roundAutoPaused
+    ? "Auto continue paused"
+    : `Auto continues in ${roundAutoSecondsLeft}...`;
+}
+
+function setupDraggableRoundResultCard() {
+  if (!roundResultCard || roundResultCard.dataset.dragReady === "true") return;
+
+  roundResultCard.dataset.dragReady = "true";
+
+  let isDragging = false;
+  let startX = 0;
+  let startY = 0;
+  let startDragX = 0;
+  let startDragY = 0;
+
+  roundResultCard.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+
+    isDragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    startDragX = roundCardDragX;
+    startDragY = roundCardDragY;
+    roundResultCard.classList.add("dragging");
+    roundResultCard.setPointerCapture(e.pointerId);
+  });
+
+  roundResultCard.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+
+    roundCardDragX = startDragX + (e.clientX - startX);
+    roundCardDragY = startDragY + (e.clientY - startY);
+
+    roundResultCard.style.transform = `translate(${roundCardDragX}px, ${roundCardDragY}px)`;
+  });
+
+  roundResultCard.addEventListener("pointerup", (e) => {
+    isDragging = false;
+    roundResultCard.classList.remove("dragging");
+
+    if (roundResultCard.hasPointerCapture(e.pointerId)) {
+      roundResultCard.releasePointerCapture(e.pointerId);
+    }
+  });
+
+  roundResultCard.addEventListener("pointercancel", () => {
+    isDragging = false;
+    roundResultCard.classList.remove("dragging");
+  });
+}
+
+function showTimeoutResult() {
   roundGrade.textContent = "⏱️ Time's up";
   roundPointsBox.textContent = "+0 points";
   roundDistance.textContent = "No guess";
@@ -504,28 +614,15 @@ function showTimeoutResult() {
     Correct: ${getAnswerLabel(current)}
   `;
 
-  autoContinueText.textContent = `Auto continues in ${secondsLeft}...`;
   prepareRoundResultOverlay();
+  resetRoundResultCardPosition();
   roundResultOverlay.style.display = "flex";
 
-  clearTimeout(roundResultTimeout);
   clearTimeout(scoreScreenTimeout);
-  clearInterval(autoContinueInterval);
-
-  autoContinueInterval = setInterval(() => {
-    secondsLeft--;
-    autoContinueText.textContent = `Auto continues in ${secondsLeft}...`;
-
-    if (secondsLeft <= 0) {
-      clearInterval(autoContinueInterval);
-    }
-  }, 1000);
-
-  roundResultTimeout = setTimeout(continueAfterRoundResult, 6000);
+  setupRoundResultCountdown(6);
 }
 
 function showRoundResult(distance, roundPoints, accuracyPoints, speedBonus, difficultyBonus) {
-  let secondsLeft = 6;
   const timeUsed = currentLevel.time - timeLeft;
   const grade = getRoundGrade(distance);
 
@@ -542,30 +639,19 @@ function showRoundResult(distance, roundPoints, accuracyPoints, speedBonus, diff
     Total: ${roundPoints}
   `;
 
-  autoContinueText.textContent = `Auto continues in ${secondsLeft}...`;
   prepareRoundResultOverlay();
+  resetRoundResultCardPosition();
   roundResultOverlay.style.display = "flex";
 
-  clearTimeout(roundResultTimeout);
   clearTimeout(scoreScreenTimeout);
-  clearInterval(autoContinueInterval);
-
-  autoContinueInterval = setInterval(() => {
-    secondsLeft--;
-    autoContinueText.textContent = `Auto continues in ${secondsLeft}...`;
-
-    if (secondsLeft <= 0) {
-      clearInterval(autoContinueInterval);
-    }
-  }, 1000);
-
-  roundResultTimeout = setTimeout(continueAfterRoundResult, 6000);
+  setupRoundResultCountdown(6);
 }
 
 function continueAfterRoundResult() {
   clearTimeout(roundResultTimeout);
   clearTimeout(scoreScreenTimeout);
   clearInterval(autoContinueInterval);
+  roundAutoPaused = false;
   roundResultOverlay.style.display = "none";
   nextRound();
 }
@@ -664,6 +750,32 @@ function addDot(lat, lon, id) {
   }
 }
 
+
+function drawGuessLine(guessLat, guessLon, answerLat, answerLon) {
+  if (!leafletMap) return;
+
+  if (guessLine) {
+    leafletMap.removeLayer(guessLine);
+    guessLine = null;
+  }
+
+  guessLine = L.polyline(
+    [
+      [guessLat, guessLon],
+      [answerLat, answerLon]
+    ],
+    {
+      className: "guess-answer-line",
+      color: "#ff2d55",
+      weight: 3,
+      opacity: 0.98,
+      dashArray: "8 7",
+      lineCap: "round",
+      interactive: false
+    }
+  ).addTo(leafletMap);
+}
+
 function clearDots() {
   if (!leafletMap) return;
 
@@ -675,6 +787,11 @@ function clearDots() {
   if (answerMarker) {
     leafletMap.removeLayer(answerMarker);
     answerMarker = null;
+  }
+
+  if (guessLine) {
+    leafletMap.removeLayer(guessLine);
+    guessLine = null;
   }
 }
 

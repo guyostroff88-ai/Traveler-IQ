@@ -129,6 +129,7 @@
       width: 100%;
       height: 100%;
       background: #ffd166;
+      transition: width 1s linear;
     }
 
     #mapWrap {
@@ -424,4 +425,43 @@
   margin-top: 12px;
   opacity: 0.75;
   font-size: 14px;
+}
+
+
+
+/* Beta feedback fixes */
+#roundResultCard {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+#roundResultCard.dragging {
+  cursor: grabbing;
+}
+
+.round-result-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+#roundPauseBtn {
+  width: 100%;
+  background: rgba(255,255,255,0.14);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.24);
+  margin-top: 0;
+}
+
+#roundContinueBtn {
+  margin-top: 0;
+}
+
+.guess-answer-line {
+  stroke: #ff2d55;
+  stroke-width: 2.4;
+  stroke-dasharray: 7 7;
+  stroke-linecap: round;
+  opacity: 0.95;
 }
